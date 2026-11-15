@@ -3725,6 +3725,7 @@ else // if staff login
 						if (isset($config_hide)) {get_config();} // refetch from db so custom values are not shown
 						if ($submit == 'update' && !$form_check) {$config_array = $post_config;} else {$config_array = $config;}
 						include_once('inc_lists.php');
+						if (isset($upload_path_DocRootWarning)) {echo '<div class="notice" style="border: 2px solid red; width: fit-content; padding: 10px;">' . $upload_path_DocRootWarning . '</div><br>';}
 
 						echo '
 						<span class="header">General Configuration</span><br><br>
@@ -3766,7 +3767,7 @@ else // if staff login
 							}
 							if ($defaults['config'][$key]['type'] == 'checkbox') {$input = '<input type="checkbox" id="config_' . $key . '" name="config[' . $key . ']" value="Y"'; if ($value) {$input .= ' checked';} $input .= ' >';}
 							if ($defaults['config'][$key]['type'] == 'textarea') {$input = '<textarea id="config_' . $key . '" name="config[' . $key . ']" class="' . $class1 . '">' . $value . '</textarea>';}
-							if ($key == 'upload_path') {$extra = '<br><span class="small" style="font-weight: bold;">suggested path: ' . $suggested_path . '</span>';}
+							if ($key == 'upload_path' && $suggested_path) {$extra = '<br><span class="small" style="font-weight: bold;">suggested path: ' . $suggested_path . '</span>';}
 							if (isset($defaults['config'][$key]['description'])) {$description = $defaults['config'][$key]['description'];}
 							$key_display = '<label for="config_' . $key . '" id="label_config_' . $key . '" class="' . $class1 . '">' . $key . ':</label>';
 

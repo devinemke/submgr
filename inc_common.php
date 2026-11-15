@@ -243,14 +243,26 @@ if ($GLOBALS['db_connect'])
 
 		if ($array['upload_path'])
 		{
-			$array['upload_path'] = str_replace('\\', '/', $array['upload_path']);
-			if (substr($array['upload_path'], -1) != '/') {$array['upload_path'] .= '/';}
+			$array['upload_path'] = rtrim(str_replace('\\', '/', $array['upload_path']), '/') . '/';
 
 			if (!file_exists($array['upload_path']))
 			{
 				$errors[] = 'upload_path is an invalid path';
 				$config_invalid[] = 'upload_path';
 				$form_check = false;
+			}
+
+			if (isset($_SERVER['DOCUMENT_ROOT']) && $_SERVER['DOCUMENT_ROOT'])
+			{
+				$upload_path = rtrim(str_replace('\\', '/', realpath($array['upload_path'])), '/') . '/';
+				$doc_root = rtrim(str_replace('\\', '/', realpath($_SERVER['DOCUMENT_ROOT'])), '/') . '/';
+				if (strpos($upload_path, $doc_root) === 0)
+				{
+					$GLOBALS['upload_path_DocRootWarning'] = 'WARNING! Your upload_path is set to a public directory.<br>It is strongly recommnded that your upload_path not be within your web server public doc root.';
+					// $errors[] = 'upload_path cannot be within your web server public doc root';
+					// $config_invalid[] = 'upload_path';
+					// $form_check = false;
+				}
 			}
 		}
 
@@ -435,17 +447,14 @@ if ($GLOBALS['db_connect'])
 	if (stripos((string) $company_name, 'the ') === 0) {$company_name_the = true;}
 	if ($company_name_the) {foreach ($config as $key => $value) {$config[$key] = str_ireplace('the [company_name]', '[company_name]', (string) $value);}}
 
-	$app_url_slash = $app_url;
-	if (substr((string) $app_url_slash, -1) != '/') {$app_url_slash .= '/';}
-
+	$app_url_slash = rtrim((string) $app_url, '/') . '/';
 	$upload_path_year = $config['upload_path'] . $gm_year . '/';
 
 	$suggested_path = '';
 	if (isset($_SERVER['DOCUMENT_ROOT']) && $_SERVER['DOCUMENT_ROOT'])
 	{
 		$suggested_path = dirname($_SERVER['DOCUMENT_ROOT']);
-		$suggested_path = str_replace('\\', '/', $suggested_path);
-		if (substr($suggested_path, -1) != '/') {$suggested_path .= '/';}
+		$suggested_path = rtrim(str_replace('\\', '/', $suggested_path), '/') . '/';
 		$suggested_path .= 'submissions/';
 	}
 
